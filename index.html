@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FaviconGen - 免费在线Favicon生成器 | 一键生成所有尺寸favicon</title>
+  <meta name="description" content="免费在线Favicon生成器。上传图片一键生成所有favicon尺寸（16x16到512x512），含manifest.json、HTML代码、ZIP打包下载。纯浏览器端处理，无需注册。">
+  <meta name="keywords" content="favicon生成器, favicon generator, 网站图标生成, app icon generator, 在线工具, 免费工具">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="FaviconGen - 免费在线Favicon生成器">
+  <meta property="og:description" content="上传图片一键生成所有favicon尺寸，含manifest.json、HTML代码、ZIP下载。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#11088;</text></svg>">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"FaviconGen","description":"免费在线Favicon生成器","url":"https://tyr1105.github.io/favicon-gen/","applicationCategory":"DeveloperApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="https://tyr1105.github.io/" class="logo">&#11088; FaviconGen</a>
+      <div class="nav-links">
+        <a href="#features">功能</a>
+        <a href="#how">使用方法</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <h1>&#128640; 免费在线 Favicon 生成器</h1>
+      <p class="hero-desc">上传一张图片，一键生成所有尺寸的 favicon。包含 manifest.json、HTML 代码、ZIP 打包下载。<br>纯浏览器端处理，无需注册，保护隐私。</p>
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-content">
+          <div class="upload-icon">&#128193;</div>
+          <p class="upload-text">拖拽图片到这里，或 <span class="upload-btn-text">点击上传</span></p>
+          <p class="upload-hint">支持 PNG、JPG、SVG、WebP（建议 512x512 以上）</p>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+      </div>
+    </div>
+  </header>
+
+  <main class="main" id="results" style="display:none">
+    <div class="container">
+      <section class="section">
+        <h2>&#128248; 预览</h2>
+        <div class="preview-grid">
+          <div class="preview-card"><canvas id="originalCanvas" class="preview-img"></canvas><p class="preview-label">原图</p></div>
+          <div class="preview-card"><canvas id="preview16" width="64" height="64"></canvas><p class="preview-label">16x16</p></div>
+          <div class="preview-card"><canvas id="preview32" width="64" height="64"></canvas><p class="preview-label">32x32</p></div>
+          <div class="preview-card"><canvas id="preview180" width="64" height="64"></canvas><p class="preview-label">180x180</p></div>
+          <div class="preview-card"><canvas id="preview192" width="64" height="64"></canvas><p class="preview-label">192x192</p></div>
+          <div class="preview-card"><canvas id="preview512" width="64" height="64"></canvas><p class="preview-label">512x512</p></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>&#9881; 生成设置</h2>
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label>背景颜色</label>
+            <div class="color-input-wrap">
+              <input type="color" id="bgColor" value="#ffffff">
+              <span id="bgColorLabel">#ffffff</span>
+              <label class="checkbox-label"><input type="checkbox" id="transparentBg" checked> 透明背景</label>
+            </div>
+          </div>
+          <div class="setting-item">
+            <label for="padding">内边距 (%)</label>
+            <input type="range" id="padding" min="0" max="30" value="5">
+            <span id="paddingLabel">5%</span>
+          </div>
+          <div class="setting-item">
+            <label for="borderRadius">圆角 (%)</label>
+            <input type="range" id="borderRadius" min="0" max="50" value="0">
+            <span id="borderRadiusLabel">0%</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary" id="regenerateBtn">&#128260; 重新生成</button>
+      </section>
+
+      <section class="section">
+        <h2>&#128203; HTML 代码（复制到 &lt;head&gt; 中）</h2>
+        <div class="code-block">
+          <pre id="htmlCode"></pre>
+          <button class="btn-copy" id="copyHtmlBtn">&#128203; 复制</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>&#128196; manifest.json</h2>
+        <div class="code-block">
+          <pre id="manifestCode"></pre>
+          <button class="btn-copy" id="copyManifestBtn">&#128203; 复制</button>
+        </div>
+      </section>
+
+      <section class="section download-section">
+        <h2>&#128190; 下载</h2>
+        <div class="download-grid">
+          <button class="btn btn-primary btn-large" id="downloadZipBtn">&#128230; 下载 ZIP 包（包含所有文件）</button>
+          <div class="download-individual">
+            <button class="btn btn-secondary" id="downloadIcoBtn">favicon.ico (32x32)</button>
+            <button class="btn btn-secondary" id="downloadPng16Btn">favicon-16x16.png</button>
+            <button class="btn btn-secondary" id="downloadPng32Btn">favicon-32x32.png</button>
+            <button class="btn btn-secondary" id="downloadAppleBtn">apple-touch-icon.png</button>
+            <button class="btn btn-secondary" id="downloadAndroid192Btn">android-chrome-192x192.png</button>
+            <button class="btn btn-secondary" id="downloadAndroid512Btn">android-chrome-512x512.png</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="re-upload">
+        <button class="btn btn-outline" id="reUploadBtn">&#128260; 上传另一张图片</button>
+      </div>
+    </div>
+  </main>
+
+  <section class="features" id="features">
+    <div class="container">
+      <h2>&#10024; 为什么选择 FaviconGen？</h2>
+      <div class="features-grid">
+        <div class="feature-card"><div class="feature-icon">&#9889;</div><h3>一键全搞定</h3><p>上传一张图片，自动生成所有平台需要的 favicon 尺寸</p></div>
+        <div class="feature-card"><div class="feature-icon">&#128274;</div><h3>隐私安全</h3><p>所有处理在浏览器端完成，图片不会上传到任何服务器</p></div>
+        <div class="feature-card"><div class="feature-icon">&#128230;</div><h3>ZIP打包下载</h3><p>所有 favicon 文件 + manifest.json + HTML代码，一次下载搞定</p></div>
+        <div class="feature-card"><div class="feature-icon">&#127912;</div><h3>自定义样式</h3><p>支持调整背景色、内边距、圆角等参数</p></div>
+        <div class="feature-card"><div class="feature-icon">&#127760;</div><h3>全平台支持</h3><p>覆盖桌面浏览器、iOS Safari、Android Chrome 等所有平台</p></div>
+        <div class="feature-card"><div class="feature-icon">&#128176;</div><h3>完全免费</h3><p>无需注册，无水印，无使用限制，永久免费</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how-to" id="how">
+    <div class="container">
+      <h2>&#128221; 使用方法</h2>
+      <div class="steps-grid">
+        <div class="step"><div class="step-number">1</div><h3>上传图片</h3><p>选择或拖拽一张正方形图片（建议 512x512 以上）</p></div>
+        <div class="step"><div class="step-number">2</div><h3>调整设置</h3><p>可选：调整背景色、内边距、圆角等参数</p></div>
+        <div class="step"><div class="step-number">3</div><h3>下载文件</h3><p>下载 ZIP 包，解压到网站根目录，复制 HTML 代码</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="container">
+      <h2>&#10067; 常见问题</h2>
+      <div class="faq-list">
+        <details class="faq-item"><summary>Favicon 是什么？</summary><p>Favicon 是网站图标，显示在浏览器标签页、书签栏和移动端主屏幕上。</p></details>
+        <details class="faq-item"><summary>图片尺寸不够大怎么办？</summary><p>建议上传 512x512 以上的图片以获得最佳效果。</p></details>
+        <details class="faq-item"><summary>支持哪些图片格式？</summary><p>支持 PNG、JPG、SVG、WebP 格式。</p></details>
+        <details class="faq-item"><summary>我的图片安全吗？</summary><p>完全安全。所有处理都在你的浏览器端完成，不会上传到服务器。</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="support">
+    <div class="container">
+      <h2>&#9749; 觉得好用？支持一下！</h2>
+      <p>FaviconGen 完全免费，如果你觉得好用，欢迎请我们喝杯咖啡</p>
+      <a href="https://ko-fi.com/tyr1105" target="_blank" rel="noopener" class="btn btn-ko-fi">&#9749; 在 Ko-fi 支持我们</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand"><span>&#11088; FaviconGen</span><p>免费在线 Favicon 生成器</p></div>
+        <div class="footer-links">
+          <a href="https://github.com/tyr1105/favicon-gen" target="_blank">GitHub</a>
+          <a href="https://tyr1105.github.io/" target="_blank">更多工具</a>
+        </div>
+      </div>
+      <p class="footer-copy">&copy; 2025 FaviconGen. 纯浏览器端处理，保护你的隐私。</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
